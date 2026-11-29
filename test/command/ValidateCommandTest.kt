@@ -137,20 +137,24 @@ class ValidateCommandTest {
         val manifest = checkout.resolve("dataset/paper_1/tasks/${source.manifest.taskId}/manifest.json")
         val evidence = manifest.parent.resolve("evidence.md")
         val hash = HashCalculator()
-        for (useOverrides in listOf(false, true)) {
+        for (referenceLayout in listOf("private", "private/references", "external-private")) {
+            val useOverrides = referenceLayout == "external-private"
             val privateRoot =
                 if (useOverrides) temporaryDirectory.resolve("external-private") else checkout.resolve("private")
+            val referenceRoot = if (useOverrides) privateRoot else checkout.resolve(referenceLayout)
+            val referenceFilename = "reference-${referenceRoot.fileName}.proof"
             val profiles = withContext(Dispatchers.IO) {
                 Files.createDirectories(privateRoot.resolve("validation/paper_1"))
             }
             withContext(Dispatchers.IO) {
-                Files.writeString(privateRoot.resolve("reference.proof"), "by trivial\n")
+                Files.createDirectories(referenceRoot)
+                Files.writeString(referenceRoot.resolve(referenceFilename), "by trivial\n")
             }
             val profile = """{
                 "schema_version": 1,
                 "task_id": "${source.manifest.taskId}",
                 "excluded_declarations": [],
-                "reference_submission": {"path": "reference.proof", "sha256": "${"0".repeat(64)}"}
+                "reference_submission": {"path": "$referenceFilename", "sha256": "${"0".repeat(64)}"}
             }""".trimIndent()
             val profilePath = profiles.resolve("${source.manifest.taskId}.json")
             withContext(Dispatchers.IO) {
@@ -164,7 +168,7 @@ class ValidateCommandTest {
             command.configureContext { terminal = Terminal(terminalInterface = recorder) }
             val options = if (useOverrides) listOf(
                 "--update-hashes", "--validation-root", profiles.parent.toString(),
-                "--reference-root", privateRoot.toString()
+                "--reference-root", referenceRoot.toString()
             ) else listOf("--check-references")
 
             assertFailsWith<ProgramResult> {
