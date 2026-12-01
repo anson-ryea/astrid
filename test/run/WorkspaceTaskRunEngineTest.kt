@@ -36,7 +36,6 @@ class WorkspaceTaskRunEngineTest {
     private val environmentRoot by lazy {
         SimpleTestDataset.mockLeanEnvironment(temporaryDirectory.toRealPath().resolve("environment"))
     }
-    private val projectRoot = Path.of("").toAbsolutePath().normalize()
     private val task = SimpleTestDataset.task("proof").let { task ->
         task.copy(manifest = task.manifest.copy(status = domain.TaskStatus.FROZEN))
     }
@@ -53,9 +52,8 @@ class WorkspaceTaskRunEngineTest {
             )
         },
     ): TaskRunEngine {
-        val prompts = projectRoot.resolve("prompts/common/v1")
         return TaskRunEngine(
-            LeanProtocols.create(projectRoot.resolve("prompts/lean/v1"), SimpleTestDataset.promptRoot),
+            LeanProtocols.create(SimpleTestDataset.promptRoot),
             TaskEvaluatorRegistry(listOf(LeanProofEvaluator({ _, _ -> error("host evaluator must not run") }))),
             executor,
             BenchmarkRunSpecification(
@@ -66,7 +64,8 @@ class WorkspaceTaskRunEngineTest {
                 maxWorkspaceToolCallsPerAttempt = budget,
                 limits = SampleLimits(timeout = timeout),
             ),
-            PromptRenderer(prompts.resolve("agent-system.md")), PromptRenderer(prompts.resolve("repair.md")),
+            PromptRenderer.fromResource("prompts/common/v1/agent-system.md"),
+            PromptRenderer.fromResource("prompts/common/v1/repair.md"),
             toolRegistry = otherTools,
             workspaceFactory = LeanTaskWorkspaceFactory(
                 environmentRoot, SimpleTestDataset.datasetRoot, buildDependencies = { root, _ -> roots.add(root) },

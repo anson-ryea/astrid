@@ -28,10 +28,6 @@ java -jar astrid.jar --version
 java -jar astrid.jar --help
 ```
 
-> [!NOTE]
-> Run `astrid.jar` from a directory containing ASTRID's `prompts/` folder (e.g. a checkout of this repository or the
-extracted release bundle).
-
 ### Build or run from source
 
 ```sh

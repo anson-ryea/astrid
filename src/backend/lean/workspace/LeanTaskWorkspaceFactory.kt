@@ -17,7 +17,7 @@ class LeanTaskWorkspaceFactory(
     datasetRoot: Path = environmentRoot.resolve("dataset"),
     private val buildDependencies: (Path, List<String>) -> Unit = ::buildLeanDependencies,
     private val leanProcessFactory: (Path) -> LeanProcess = { LeanLakeProcess(it, inheritLeanPath = false) },
-    private val promptRoot: Path = Path.of("prompts"),
+    private val promptRoot: Path? = null,
     private val evaluationRoot: Path = environmentRoot.resolve("private/evaluation"),
     private val semanticSources: LeanSemanticSourceBuilder = LeanSemanticSourceBuilder(),
 ) : TaskWorkspaceFactory {
@@ -76,9 +76,12 @@ class LeanTaskWorkspaceFactory(
         inputs["$packagePath/manifest.json"] =
             readRegular(task.packageDirectory.resolve("manifest.json"), task.packageDirectory)
         inputs.putAll(artefacts)
-        val instructions = PromptRenderer(promptRoot.resolve("common/v1/workspace.md")).render(emptyMap()) +
+        fun prompt(relativePath: String) = promptRoot?.let { PromptRenderer(it.resolve(relativePath)) }
+            ?: PromptRenderer.fromResource("prompts/$relativePath")
+
+        val instructions = prompt("common/v1/workspace.md").render(emptyMap()) +
                 "\n\n" + if (task.manifest.protocol.value == "lean_proof") {
-            PromptRenderer(promptRoot.resolve("lean/v1/proof-workspace.md")).render(mapOf("PROOF_MARKER" to marker))
+            prompt("lean/v1/proof-workspace.md").render(mapOf("PROOF_MARKER" to marker))
         } else {
             "Edit only the $marker slot in /workspace/Solution.lean. Submit the requested Lean " +
                     "term or declarations, preserving the fixed context and target. Your final response is not the submission. " +

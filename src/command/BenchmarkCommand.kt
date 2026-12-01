@@ -112,7 +112,6 @@ abstract class BenchmarkCommand(
                 LeanBackend(
                     environmentRoot,
                     datasetRoot,
-                    projectRoot.resolve("prompts"),
                     evaluationRoot,
                 )
             )
@@ -127,14 +126,9 @@ abstract class BenchmarkCommand(
         val workspaceFactory = if (specification.workspaceToolsEnabled) {
             backend.workspaceFactory
         } else null
-        val promptDirectory = projectRoot.resolve("prompts/common/v1")
         val protocols = backend.protocols
-        val systemPromptRenderer = PromptRenderer(
-            promptDirectory.resolve("agent-system.md"),
-        )
-        val repairPromptRenderer = PromptRenderer(
-            promptDirectory.resolve("repair.md"),
-        )
+        val systemPromptRenderer = PromptRenderer.fromResource("prompts/common/v1/agent-system.md")
+        val repairPromptRenderer = PromptRenderer.fromResource("prompts/common/v1/repair.md")
         val runId = runDirectory.fileName?.toString() ?: runDirectory.toString()
         val outputParent = requireNotNull(runDirectory.parent)
         if (resume == null) {

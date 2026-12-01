@@ -46,7 +46,6 @@ internal object SimpleTestDataset {
     }
 
     fun workspaceFactory() = LeanTaskWorkspaceFactory(
-        environmentRoot, datasetRoot,
-        promptRoot = projectRoot.resolve("prompts"), evaluationRoot = evaluationRoot
+        environmentRoot, datasetRoot, evaluationRoot = evaluationRoot
     )
 }

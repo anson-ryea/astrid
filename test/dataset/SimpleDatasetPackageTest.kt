@@ -17,8 +17,7 @@ class SimpleDatasetPackageTest {
     @Test
     fun allPackagesVerifyAndRenderPrompts() {
         assertEquals(5, tasks.size)
-        val protocols =
-            LeanProtocols.create(SimpleTestDataset.projectRoot.resolve("prompts/lean/v1"), SimpleTestDataset.promptRoot)
+        val protocols = LeanProtocols.create(SimpleTestDataset.promptRoot)
         tasks.forEach { protocols.findFor(it).renderPrompt(it) }
     }
 

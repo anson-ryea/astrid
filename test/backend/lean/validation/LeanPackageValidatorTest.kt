@@ -17,7 +17,6 @@ import kotlin.test.*
 class LeanPackageValidatorTest {
     @TempDir
     lateinit var temporaryDirectory: Path
-    private val project = Path.of("").toAbsolutePath().normalize()
     private val original = SimpleTestDataset.task("proof")
     private val reader = JsonTaskManifestReader()
     private val hash = HashCalculator()
@@ -90,16 +89,13 @@ class LeanPackageValidatorTest {
         val root = temporaryDirectory.toRealPath()
         val profiles = LeanValidationProfileReader(root.resolve("private/validation"), root.resolve("private"))
         if (realLean) return LeanPackageValidator(
-            LeanTaskWorkspaceFactory(
-                SimpleTestDataset.environmentRoot, root.resolve("dataset"),
-                promptRoot = project.resolve("prompts")
-            ), profiles
+            LeanTaskWorkspaceFactory(SimpleTestDataset.environmentRoot, root.resolve("dataset")), profiles
         )
         val process =
             LeanProcess { _, _ -> LeanProcessResult.Completed(0, "'Benchmark.target' does not depend on any axioms") }
         val factory =
             LeanTaskWorkspaceFactory(
-                mockEnvironment, root.resolve("dataset"), promptRoot = project.resolve("prompts"),
+                mockEnvironment, root.resolve("dataset"),
                 buildDependencies = { _, _ -> }, leanProcessFactory = { process })
         return LeanPackageValidator(factory, profiles, processFactory = { process })
     }

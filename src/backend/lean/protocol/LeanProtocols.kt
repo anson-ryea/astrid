@@ -6,8 +6,9 @@ import java.nio.file.Path
 
 /** Registers Lean protocols with separately owned backend and dataset templates. */
 object LeanProtocols {
-    fun create(promptDirectory: Path, datasetPromptDirectory: Path): TaskProtocolRegistry {
-        fun backend(name: String) = PromptRenderer(promptDirectory.resolve(name))
+    fun create(datasetPromptDirectory: Path, promptDirectory: Path? = null): TaskProtocolRegistry {
+        fun backend(name: String) = promptDirectory?.let { PromptRenderer(it.resolve(name)) }
+            ?: PromptRenderer.fromResource("prompts/lean/v1/$name")
         fun dataset(name: String) = PromptRenderer(datasetPromptDirectory.resolve(name))
         return TaskProtocolRegistry(
             listOf(

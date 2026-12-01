@@ -13,9 +13,9 @@ import kotlin.time.Duration.Companion.seconds
 
 class LeanProofProtocolTest {
     private val protocol = LeanProofProtocol(
-        PromptRenderer(Path.of("prompts", "lean", "v1", "lean-proof.md")),
+        PromptRenderer.fromResource("prompts/lean/v1/lean-proof.md"),
         PromptRenderer(SimpleTestDataset.promptRoot.resolve("lean-proof.md")),
-        PromptRenderer(Path.of("prompts", "lean", "v1", "proof-response.md")),
+        PromptRenderer.fromResource("prompts/lean/v1/proof-response.md"),
     )
 
     @Test

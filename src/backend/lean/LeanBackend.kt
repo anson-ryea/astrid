@@ -9,13 +9,14 @@ import java.nio.file.Path
 
 /** Wires Lean services without imposing a dataset or model provider on the runner. */
 class LeanBackend(
-    environmentRoot: Path, datasetRoot: Path, promptRoot: Path,
-    evaluationRoot: Path = environmentRoot.resolve("private/evaluation")
+    environmentRoot: Path,
+    datasetRoot: Path,
+    evaluationRoot: Path = environmentRoot.resolve("private/evaluation"),
+    promptRoot: Path? = null,
 ) : FormalisationBackend {
     override val id = "lean"
-    override val protocols = LeanProtocols.create(promptRoot.resolve("lean/v1"), datasetRoot.resolve("prompts/v1"))
-    private val sources =
-        LeanSemanticSourceBuilder(harnessPath = promptRoot.parent.resolve("src/backend/lean/evaluation/SemanticHarness.lean"))
+    override val protocols = LeanProtocols.create(datasetRoot.resolve("prompts/v1"), promptRoot?.resolve("lean/v1"))
+    private val sources = LeanSemanticSourceBuilder()
     override val workspaceFactory = LeanTaskWorkspaceFactory(
         environmentRoot, datasetRoot, promptRoot = promptRoot,
         evaluationRoot = evaluationRoot, semanticSources = sources

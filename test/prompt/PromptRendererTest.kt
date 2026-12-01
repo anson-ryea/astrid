@@ -38,4 +38,21 @@ class PromptRendererTest {
             Files.deleteIfExists(template)
         }
     }
+
+    @Test
+    fun loadsBundledPromptFromClasspathResource() {
+        val rendered = PromptRenderer.fromResource("prompts/common/v1/repair.md")
+            .render(mapOf("DIAGNOSTIC" to "type mismatch"))
+
+        assertContains(rendered, "type mismatch")
+    }
+
+    @Test
+    fun rejectsMissingBundledPromptResource() {
+        val failure = assertFailsWith<IllegalStateException> {
+            PromptRenderer.fromResource("prompts/does-not-exist.md").render(emptyMap())
+        }
+
+        assertContains(failure.message.orEmpty(), "bundled prompt resource not found")
+    }
 }

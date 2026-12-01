@@ -87,7 +87,6 @@ class ValidateCommand(projectRoot: Path = Path.of("").toAbsolutePath().normalize
                 LeanBackend(
                     environmentRoot.toAbsolutePath().normalize(),
                     datasetRoot,
-                    projectRoot.resolve("prompts"),
                     evaluationRoot.toAbsolutePath().normalize(),
                 )
             )

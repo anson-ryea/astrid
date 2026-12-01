@@ -2,15 +2,18 @@ package backend.lean.evaluation
 
 import domain.BenchmarkTask
 import kotlinx.serialization.json.JsonPrimitive
+import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
 
 /** Runner-owned code is kept outside the candidate's namespace and editable slot. */
 class LeanSemanticSourceBuilder(
     harness: String? = null,
-    private val harnessPath: Path = Path.of("src/backend/lean/evaluation/SemanticHarness.lean"),
+    private val harnessPath: Path? = null,
 ) {
-    private val harness by lazy { harness ?: Files.readString(harnessPath) }
+    private val harness by lazy {
+        harness ?: harnessPath?.let(Files::readString) ?: loadBundledHarness()
+    }
     fun candidate(task: BenchmarkTask, submission: String, contract: LeanSemanticContract): String {
         val context = read(task, "lean_context")
         val template = read(task, "lean_target")
@@ -72,6 +75,15 @@ class LeanSemanticSourceBuilder(
     private fun array(values: List<String>) = values.joinToString(", ", "#[", "]", transform = ::quote)
 
     companion object {
+        private const val BUNDLED_HARNESS_RESOURCE = "backend/lean/evaluation/SemanticHarness.lean"
+
+        private fun loadBundledHarness(): String {
+            val stream = LeanSemanticSourceBuilder::class.java.classLoader
+                .getResourceAsStream(BUNDLED_HARNESS_RESOURCE)
+                ?: throw IllegalStateException("bundled Lean semantic harness not found: $BUNDLED_HARNESS_RESOURCE")
+            return stream.bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
+        }
+
         fun marker(protocol: String): String = when (protocol) {
             "lean_proof" -> "__BENCHMARK_PROOF__"
             "lean_definition" -> "__BENCHMARK_TERM__"

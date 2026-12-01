@@ -3,14 +3,13 @@ package backend.lean.protocol
 import domain.ProtocolId
 import protocol.withProtocolTask
 import support.SimpleTestDataset
-import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class LeanFormalisationProtocolTest {
-    private val protocols = LeanProtocols.create(Path.of("prompts", "lean", "v1"), SimpleTestDataset.promptRoot)
+    private val protocols = LeanProtocols.create(SimpleTestDataset.promptRoot)
 
     @Test
     fun rendersDefinitionTask() {

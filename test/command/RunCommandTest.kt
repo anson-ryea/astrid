@@ -317,14 +317,15 @@ class RunCommandTest {
             val recorder = TerminalRecorder(ansiLevel = AnsiLevel.NONE, width = 512)
             val command = RunCommand(
                 temporaryDirectory,
-                apiKeyProvider = { error("API key must not be read") }, clock = fixedClock
+                apiKeyProvider = { null }, clock = fixedClock
             )
             command.configureContext { terminal = Terminal(terminalInterface = recorder) }
             val arguments = listOf(writeConfig(validConfig).toString(), checkout.toString(), "--ui=live") +
                     (root?.let { listOf("--output-root", it) } ?: emptyList())
 
-            assertFailsWith<java.nio.file.NoSuchFileException> { command.parse(arguments) }
+            val failure = assertFailsWith<IllegalStateException> { command.parse(arguments) }
 
+            assertContains(failure.message.orEmpty(), "OPENROUTER_API_KEY is missing")
             assertContains(recorder.output(), expectedId)
             assertContains(recorder.output(), checkout.resolve("dataset").toString())
             assertContains(recorder.output(), temporaryDirectory.resolve("${root ?: "runs"}/$expectedId").toString())
@@ -334,7 +335,6 @@ class RunCommandTest {
 
     @Test
     fun defaultsTheLeanEnvironmentToTheCheckoutAndHonoursAnOverride() = runBlocking {
-        copyDirectory(SimpleTestDataset.projectRoot.resolve("prompts"), temporaryDirectory.resolve("prompts"))
         val checkout = copyCheckout(temporaryDirectory.resolve("synthetic"), "proof")
         val external = withContext(Dispatchers.IO) {
             Files.createDirectory(temporaryDirectory.resolve("external-environment"))
@@ -376,7 +376,6 @@ class RunCommandTest {
 
     @Test
     fun defaultsPrivateContractsToTheCheckoutAndHonoursAnOverride() = runBlocking {
-        copyDirectory(SimpleTestDataset.projectRoot.resolve("prompts"), temporaryDirectory.resolve("prompts"))
         for (useOverride in listOf(false, true)) {
             val checkout = copyCheckout(temporaryDirectory.resolve("corpus-$useOverride"), "definition")
             SimpleTestDataset.mockLeanEnvironment(checkout)
@@ -411,7 +410,6 @@ class RunCommandTest {
 
     @Test
     fun skipsDatasetValidationUnlessRequested() = runBlocking {
-        copyDirectory(SimpleTestDataset.projectRoot.resolve("prompts"), temporaryDirectory.resolve("prompts"))
         for (result in listOf("proof", "definition")) {
             val checkout = copyCheckout(temporaryDirectory.resolve("corpus-$result"), result)
             val source = SimpleTestDataset.task(result)
@@ -465,11 +463,11 @@ class RunCommandTest {
     fun activatesTheDashboardBeforePreflightAndCleansUpOnPreflightFailure() = runBlocking {
         writeFrozenProofManifest()
         val recorder = TerminalRecorder(ansiLevel = AnsiLevel.NONE, width = 512)
-        val command = RunCommand(temporaryDirectory, apiKeyProvider = { error("API key must not be read") })
+        val command = RunCommand(temporaryDirectory, apiKeyProvider = { null })
         command.configureContext { terminal = Terminal(terminalInterface = recorder) }
 
-        assertFailsWith<java.nio.file.NoSuchFileException> {
-            // Missing prompt files fail preflight, before any credentials or model requests.
+        val failure = assertFailsWith<IllegalStateException> {
+            // Missing API key fails preflight after bundled prompts render, before any model requests.
             command.parse(
                 listOf(
                     writeConfig(validConfig).toString(),
@@ -479,6 +477,7 @@ class RunCommandTest {
                 )
             )
         }
+        assertContains(failure.message.orEmpty(), "OPENROUTER_API_KEY is missing")
         assertContains(recorder.output(), "PREPARING")
         assertContains(recorder.output(), "FAILED")
         assertContains(recorder.output(), temporaryDirectory.resolve("runs/test-run").toString())
@@ -492,10 +491,10 @@ class RunCommandTest {
         for (root in listOf(temporaryDirectory.resolve("absolute-root").toString(), "relative-root")) {
             val expected = temporaryDirectory.resolve(root).resolve("test-run").normalize()
             val recorder = TerminalRecorder(ansiLevel = AnsiLevel.NONE, width = 512)
-            val command = RunCommand(temporaryDirectory, apiKeyProvider = { error("API key must not be read") })
+            val command = RunCommand(temporaryDirectory, apiKeyProvider = { null })
             command.configureContext { terminal = Terminal(terminalInterface = recorder) }
 
-            assertFailsWith<java.nio.file.NoSuchFileException> {
+            val failure = assertFailsWith<IllegalStateException> {
                 command.parse(
                     listOf(
                         writeConfig(validConfig).toString(), temporaryDirectory.toString(), "test-run",
@@ -504,6 +503,7 @@ class RunCommandTest {
                 )
             }
 
+            assertContains(failure.message.orEmpty(), "OPENROUTER_API_KEY is missing")
             assertContains(recorder.output(), expected.toString())
             assertFalse(Files.exists(expected.parent), "preflight failures must not create output parents")
             assertFalse(Files.exists(temporaryDirectory.resolve("runs")))
@@ -529,10 +529,10 @@ class RunCommandTest {
         )) {
             val expected = working.resolve(output).normalize()
             val recorder = TerminalRecorder(ansiLevel = AnsiLevel.NONE, width = 512)
-            val command = RunCommand(working, apiKeyProvider = { error("API key must not be read") })
+            val command = RunCommand(working, apiKeyProvider = { null })
             command.configureContext { terminal = Terminal(terminalInterface = recorder) }
 
-            assertFailsWith<java.nio.file.NoSuchFileException> {
+            val failure = assertFailsWith<IllegalStateException> {
                 command.parse(
                     listOf(
                         writeConfig(validConfig).toString(), working.toString(), output,
@@ -541,6 +541,7 @@ class RunCommandTest {
                 )
             }
 
+            assertContains(failure.message.orEmpty(), "OPENROUTER_API_KEY is missing")
             assertContains(recorder.output(), expected.toString())
             assertFalse(ignoredRoot.resolve(expected.fileName).toString() in recorder.output())
             assertFalse(Files.exists(expected), "preflight failures must not create run directories")

@@ -22,7 +22,7 @@ class LeanProtocolsTest {
                 "lean_target" to "target-marker __BENCHMARK_PROOF__",
             )
         ) { task ->
-            val protocol = LeanProtocols.create(Path.of("prompts", "lean", "v1"), temporaryDirectory).findFor(task)
+            val protocol = LeanProtocols.create(temporaryDirectory).findFor(task)
             val prompt = protocol.renderPrompt(task)
             assertContains(prompt, "Instructions from a different dataset.")
             assertContains(prompt, "Return only one `by` proof body")
@@ -40,7 +40,7 @@ class LeanProtocolsTest {
                 "lean_target" to "target-marker __BENCHMARK_PROOF__",
             ),
         ) { task ->
-            val protocol = LeanProtocols.create(Path.of("prompts", "lean", "v1"), SimpleTestDataset.promptRoot)
+            val protocol = LeanProtocols.create(SimpleTestDataset.promptRoot)
                 .findFor(task)
 
             assertContains(protocol.renderPrompt(task), "target-marker __BENCHMARK_PROOF__")
