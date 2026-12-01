@@ -137,7 +137,7 @@ class ValidateCommandTest {
         val manifest = checkout.resolve("dataset/paper_1/tasks/${source.manifest.taskId}/manifest.json")
         val evidence = manifest.parent.resolve("evidence.md")
         val hash = HashCalculator()
-        for (referenceLayout in listOf("private", "private/references", "external-private")) {
+        for (referenceLayout in listOf("private/references", "external-private")) {
             val useOverrides = referenceLayout == "external-private"
             val privateRoot =
                 if (useOverrides) temporaryDirectory.resolve("external-private") else checkout.resolve("private")

@@ -71,8 +71,7 @@ class ValidateCommand(projectRoot: Path = Path.of("").toAbsolutePath().normalize
     )
         .path(mustExist = true, canBeFile = false)
         .defaultLazy(defaultForHelp = "<dataset-path>/private/references") {
-            val privateRoot = datasetPath.resolve("private")
-            privateRoot.resolve("references")
+            datasetPath.resolve("private/references")
         }
     private val paperId by option("--paper-id", help = "Validate one paper; otherwise discover every task")
     private val updateHashes by option(
