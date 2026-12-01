@@ -9,9 +9,7 @@ import workspace.*
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.toJavaDuration
+import java.util.concurrent.TimeUnit
 
 /** Stages only the public task materials and its reviewed, hashed import closure. */
 class LeanTaskWorkspaceFactory(
@@ -164,12 +162,12 @@ class LeanTaskWorkspaceFactory(
             builder.environment().remove("LEAN_SRC_PATH")
             val process = builder.start()
             try {
-                check(process.waitFor(5.minutes.toJavaDuration())) { "workspace prerequisite build timed out" }
+                check(process.waitFor(5, TimeUnit.MINUTES)) { "workspace prerequisite build timed out" }
                 check(process.exitValue() == 0) { "workspace prerequisite build failed:\n${Files.readString(output)}" }
             } finally {
                 if (process.isAlive) {
                     process.destroyForcibly()
-                    process.waitFor(5.seconds.toJavaDuration())
+                    process.waitFor(5, TimeUnit.SECONDS)
                 }
             }
         }

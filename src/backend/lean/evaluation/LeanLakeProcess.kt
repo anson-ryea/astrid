@@ -3,9 +3,9 @@ package backend.lean.evaluation
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.TimeUnit
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
-import kotlin.time.toJavaDuration
 
 /** Runs Lean through the project's Lake environment. */
 class LeanLakeProcess(
@@ -52,14 +52,14 @@ class LeanLakeProcess(
 
             process = running
 
-            if (running.waitFor(timeout.toJavaDuration())) {
+            if (running.waitFor(timeout.inWholeMilliseconds.coerceAtLeast(1), TimeUnit.MILLISECONDS)) {
                 LeanProcessResult.Completed(
                     exitCode = running.exitValue(),
                     output = Files.readString(output),
                 )
             } else {
                 running.destroyForcibly()
-                running.waitFor(5.seconds.toJavaDuration())
+                running.waitFor(5, TimeUnit.SECONDS)
                 LeanProcessResult.TimedOut
             }
         } catch (_: InterruptedException) {
